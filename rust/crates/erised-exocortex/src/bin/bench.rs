@@ -244,7 +244,7 @@ fn main() {
             ("threat", s("high")),
         ]),
     ];
-    report("divergence_scan", 3, |_| {
+    report("divergence_scan", 5, |_| {
         let mut acc = 0.0f64;
         for i in 0..1_000_000usize {
             acc += deadband_verdict(&pat, &states[i & 3])
