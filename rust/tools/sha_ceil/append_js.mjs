@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { Sequencer } from "../../engine.mjs";
+import { Sequencer } from "../../../engine.mjs";
 const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), "..", "..", "..");
 const s = JSON.parse(fs.readFileSync(path.join(ROOT, "nights/vesper-session.json"), "utf8"));
 const sample = s.ops.find((o) => o.op === "strategy").payload;
