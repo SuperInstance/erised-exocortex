@@ -4,7 +4,9 @@
 //!
 //!   cargo run --release --bin bench -- <repo-root>
 
-use erised_exocortex::{deadband_verdict, deadband_verdict_scalars, token_economics, CompileOpts};
+use erised_exocortex::{
+    deadband_verdict, deadband_verdict_scalars, token_economics, CompileOpts, DeadbandView,
+};
 use erised_seq::json::{obj, parse, s, Value};
 use erised_seq::seq::Sequencer;
 use std::path::Path;
@@ -259,6 +261,14 @@ fn main() {
         let mut acc = 0.0f64;
         for i in 0..1_000_000usize {
             acc += deadband_verdict_scalars(&pat, &states[i & 3]).0;
+        }
+        assert!(acc > 0.0);
+    });
+    let patview = DeadbandView::compile(&pat);
+    report("divergence_scan_typed", 5, |_| {
+        let mut acc = 0.0f64;
+        for i in 0..1_000_000usize {
+            acc += patview.verdict(&states[i & 3]).0;
         }
         assert!(acc > 0.0);
     });

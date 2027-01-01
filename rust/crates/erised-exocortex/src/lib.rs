@@ -172,6 +172,127 @@ pub fn deadband_verdict(exoj: &Value, state: &Value) -> Value {
     ])
 }
 
+// ------------------------------------------------------- typed deadband view
+
+/// Precompiled, borrowed view of `exoj.deadband` (O1 fix class C, QB7b §2.3
+/// "typed PATROL/deadband struct for the bench + hot path; Value API remains").
+/// `compile` walks expected/weights ONCE; each `divergence` call then touches
+/// only `state`. Accumulation order is unchanged from the Value-API path
+/// (expected pairs in insertion order, then weights-only keys in insertion
+/// order), so results are bit-identical — see `t_o1_*` differential tests.
+#[derive(Debug)]
+pub struct DeadbandView<'a> {
+    entries: Vec<(&'a str, f64, Want<'a>)>,
+    extras: Vec<(&'a str, f64)>,
+    max: f64,
+}
+
+#[derive(Debug)]
+enum Want<'a> {
+    Num(f64),
+    /// Pre-rendered `String(v)` for Str/Bool wants (bools borrow 'static text).
+    Str(&'a str),
+    /// Everything else: rendered once at compile time.
+    Other(String),
+}
+
+impl<'a> DeadbandView<'a> {
+    /// Snapshot the envelope. No arithmetic happens here beyond ToNumber on
+    /// weights/max — the same coercions the Value-API path re-derives per call.
+    pub fn compile(exoj: &'a Value) -> Self {
+        let deadband = exoj.get("deadband").unwrap_or(&Value::Undefined);
+        let expected = deadband.get("expected").unwrap_or(&Value::Undefined);
+        let weights = deadband.get("weights").unwrap_or(&Value::Undefined);
+        let mut entries = Vec::with_capacity(expected.pairs().len());
+        for (k, want) in expected.pairs() {
+            let w = match weights.get(k) {
+                None | Some(Value::Undefined) | Some(Value::Null) => 0.1,
+                Some(v) => v.to_number(),
+            };
+            let want = match want {
+                Value::Num(x) => Want::Num(*x),
+                Value::Str(t) => Want::Str(t),
+                Value::Bool(b) => Want::Str(if *b { "true" } else { "false" }),
+                other => Want::Other(other.to_js_string()),
+            };
+            entries.push((k.as_str(), w, want));
+        }
+        let mut extras = Vec::new();
+        for (wk, wv) in weights.pairs() {
+            if !expected.contains(wk) {
+                extras.push((wk.as_str(), wv.to_number()));
+            }
+        }
+        let max = deadband
+            .get("max")
+            .map(|v| v.to_number())
+            .unwrap_or(f64::NAN);
+        Self {
+            entries,
+            extras,
+            max,
+        }
+    }
+
+    /// Bit-identical to `divergence(exoj, state)` for the `exoj` this view was
+    /// compiled from (state may differ freely).
+    pub fn divergence(&self, state: Option<&Value>) -> f64 {
+        let mut cost = 0.0f64;
+        let mut total = 0.0f64;
+        for (k, w, want) in &self.entries {
+            total += w;
+            let got = state.and_then(|st| st.get(k)).unwrap_or(&Value::Undefined);
+            if matches!(got, Value::Undefined | Value::Null) {
+                cost += w;
+                continue;
+            }
+            match (want, got) {
+                (Want::Num(x), Value::Num(y)) => {
+                    let (x, y) = (*x, *y);
+                    cost += w * js_min(1.0, (y - x).abs() / js_max(1.0, x.abs()));
+                }
+                _ => {
+                    if want_ne_got(want, got) {
+                        cost += w;
+                    }
+                }
+            }
+        }
+        for (wk, w) in &self.extras {
+            total += w;
+            if state.map(|st| st.contains(wk)).unwrap_or(false) {
+                cost += w;
+            }
+        }
+        if total == 0.0 {
+            0.0
+        } else {
+            cost / total
+        }
+    }
+
+    /// `(divergence, breach, margin)`; same strict seam as the Value API.
+    pub fn verdict(&self, state: &Value) -> (f64, bool, f64) {
+        let d = self.divergence(Some(state));
+        (d, d > self.max, self.max - d)
+    }
+}
+
+/// `String(want) != String(got)` without allocating on the common variants;
+/// exotic shapes fall back to the original allocated comparison.
+fn want_ne_got(want: &Want, got: &Value) -> bool {
+    match (want, got) {
+        (Want::Str(t), Value::Str(u)) => *t != u,
+        (Want::Str(t), Value::Bool(b)) => *t != if *b { "true" } else { "false" },
+        (Want::Str(t), Value::Num(x)) => !js_to_string_eq(*x, t),
+        (Want::Num(x), Value::Str(t)) => !js_to_string_eq(*x, t),
+        (Want::Num(x), Value::Bool(b)) => !js_to_string_eq(*x, if *b { "true" } else { "false" }),
+        (Want::Str(t), other) => *t != other.to_js_string(),
+        (Want::Num(x), other) => js_number_str(*x) != other.to_js_string(),
+        (Want::Other(s), other) => *s != other.to_js_string(),
+    }
+}
+
 // -------------------------------------------------------------------- compiler
 
 #[derive(Clone, Debug, Default)]
