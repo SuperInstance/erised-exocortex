@@ -1,0 +1,15 @@
+[package]
+name = "sha-ceil"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+# M0 SHA-ceiling bench fixture (QB7b §1.7). Standalone: NOT a workspace member,
+# never built by the crate gates, never packaged.
+[workspace]
+
+[dependencies]
+erised-seq = { path = "../../crates/erised-seq" }
+
+[profile.release]
+opt-level = 3
