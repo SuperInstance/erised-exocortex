@@ -149,18 +149,26 @@ pub fn auto_move(exoj: &Value, state: &Value) -> Option<Value> {
     None
 }
 
-/// `{divergence, breach, margin}` — breach iff d > max STRICT (the pin seam).
-pub fn deadband_verdict(exoj: &Value, state: &Value) -> Value {
+/// `(divergence, breach, margin)` without the Value envelope — O1 fix class B
+/// (QB7b §2.3). Same arithmetic, same strict-breach seam; `deadband_verdict`
+/// is now the thin oracle-shaped wrapper over it.
+pub fn deadband_verdict_scalars(exoj: &Value, state: &Value) -> (f64, bool, f64) {
     let d = divergence(exoj, Some(state));
     let max = exoj
         .get("deadband")
         .and_then(|db| db.get("max"))
         .map(|v| v.to_number())
         .unwrap_or(f64::NAN);
+    (d, d > max, max - d)
+}
+
+/// `{divergence, breach, margin}` — breach iff d > max STRICT (the pin seam).
+pub fn deadband_verdict(exoj: &Value, state: &Value) -> Value {
+    let (d, breach, margin) = deadband_verdict_scalars(exoj, state);
     obj(vec![
         ("divergence", Value::Num(d)),
-        ("breach", Value::Bool(d > max)),
-        ("margin", Value::Num(max - d)),
+        ("breach", Value::Bool(breach)),
+        ("margin", Value::Num(margin)),
     ])
 }
 
