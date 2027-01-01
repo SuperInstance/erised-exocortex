@@ -1,6 +1,6 @@
 [package]
 name = "erised-exocortex"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 rust-version = "1.75"
 license = "MIT"
@@ -11,7 +11,7 @@ keywords = ["deadband", "ledger", "autopilot", "deterministic", "cli"]
 categories = ["cryptography", "games"]
 default-run = "erised-exocortex"
 
-include = ["/src", "/README.md"]
+include = ["/src", "/README.md", "/LICENSE"]
 
 [lib]
 name = "erised_exocortex"
@@ -22,4 +22,4 @@ name = "erised-exocortex"
 path = "src/main.rs"
 
 [dependencies]
-erised-seq = { path = "../erised-seq", version = "0.1.0" }
+erised-seq = { path = "../erised-seq", version = "0.1.1" }

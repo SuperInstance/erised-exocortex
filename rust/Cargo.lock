@@ -4,11 +4,11 @@ version = 3
 
 [[package]]
 name = "erised-exocortex"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "erised-seq",
 ]
 
 [[package]]
 name = "erised-seq"
-version = "0.1.0"
+version = "0.1.1"
