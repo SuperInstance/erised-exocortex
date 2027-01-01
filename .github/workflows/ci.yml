@@ -15,8 +15,13 @@
 #   * NO third-party actions. rust-lang/simple-setup-rust does not exist — the
 #     runners ship rustup, so the MSRV toolchain is installed with
 #     `rustup toolchain install 1.75.0`. The only actions referenced are
-#     actions/checkout@v4, actions/setup-node@v4 and actions/cache@v4, and each
-#     tag was verified to resolve (gh api repos/<owner>/<action>/git/ref/tags/v4).
+#     actions/checkout@v7, actions/setup-node@v7 and actions/cache@v6; each is a
+#     first-party action whose major tag was verified to resolve and to have a
+#     published release (gh api repos/<owner>/<action>/git/ref/tags/<major> and
+#     gh api repos/<owner>/<action>/releases/latest). The v4 pins the sibling
+#     repos still carry are deprecated — they target Node 20, which the runners
+#     now force onto Node 24 and will eventually remove; the first run of this
+#     workflow on the v4 pins warned about exactly that on all five jobs.
 #   * The Rust workspace lives under rust/ (rust/Cargo.toml; members
 #     crates/erised-seq + crates/erised-exocortex). rust/tools/sha_ceil is a
 #     standalone bench fixture with its own [workspace] table and is deliberately
@@ -44,7 +49,7 @@ jobs:
       run:
         working-directory: rust
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: cargo fmt --check
         run: cargo fmt --all --check
       - name: cargo clippy -D warnings
@@ -57,7 +62,7 @@ jobs:
       run:
         working-directory: rust
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: cargo test (whole workspace)
         run: cargo test --workspace --locked
 
@@ -68,10 +73,10 @@ jobs:
       run:
         working-directory: rust
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: cache cargo downloads (a no-op today — this workspace has zero
             external dependencies, so --locked never touches a registry)
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
@@ -91,8 +96,8 @@ jobs:
     name: JS-oracle byte-exactness
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           # Pinned exactly, not "22": rust/goldens/meta.json records the node
           # that observed every golden (v22.23.4). A floating tag would rewrite
@@ -113,8 +118,8 @@ jobs:
     name: JS pins + reverse checkpoint gate
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22.23.4'
       - name: the JS oracle's own pins (T1-T13)
