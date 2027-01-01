@@ -55,48 +55,38 @@ fn def<'a>(v: Option<&'a Value>, fallback: &'a Value) -> &'a Value {
 /// normalized, missing keys full weight (exocortex.mjs `divergence`).
 pub fn divergence(exoj: &Value, state: Option<&Value>) -> f64 {
     let deadband = exoj.get("deadband").unwrap_or(&Value::Undefined);
-    let expected = deadband
-        .get("expected")
-        .cloned()
-        .unwrap_or(Value::Undefined);
-    let weights = deadband.get("weights").cloned().unwrap_or(Value::Undefined);
-    let all = expected.keys();
-    let zero = Value::Num(0.0);
+    let expected = deadband.get("expected").unwrap_or(&Value::Undefined);
+    let weights = deadband.get("weights").unwrap_or(&Value::Undefined);
     let mut cost = 0.0f64;
     let mut total = 0.0f64;
-    for k in &all {
-        let w = def(weights.get(k), &zero).to_number();
-        let w = if matches!(
-            weights.get(k),
-            None | Some(Value::Undefined) | Some(Value::Null)
-        ) {
-            0.1
-        } else {
-            w
+    // Borrowed walk: `expected.pairs()` yields (key, want) directly — no
+    // `keys()` Vec<String>, no expected/weights/want/got clones (O1 class A,
+    // QB7b §2.3). Arithmetic order is byte-for-byte the port's original.
+    for (k, want) in expected.pairs() {
+        let wv = weights.get(k);
+        let w = match wv {
+            None | Some(Value::Undefined) | Some(Value::Null) => 0.1,
+            Some(v) => v.to_number(),
         };
         total += w;
-        let want = expected.get(k).cloned().unwrap_or(Value::Undefined);
-        let got = state.and_then(|st| st.get(k)).cloned();
-        let got = got.unwrap_or(Value::Undefined);
+        let got = state.and_then(|st| st.get(k)).unwrap_or(&Value::Undefined);
         if matches!(got, Value::Undefined | Value::Null) {
             cost += w;
             continue;
         }
-        if let (Value::Num(want), Value::Num(got)) = (&want, &got) {
+        if let (Value::Num(want), Value::Num(got)) = (want, got) {
             let (want, got) = (*want, *got);
             cost += w * js_min(1.0, (got - want).abs() / js_max(1.0, want.abs()));
-        } else if want.to_js_string() != got.to_js_string() {
+        } else if !js_string_eq(want, got) {
             cost += w;
         }
     }
-    if let Value::Obj(pairs) = &weights {
-        for (wk, wv) in pairs {
-            if !expected.contains(wk) {
-                let w = wv.to_number();
-                total += w;
-                if state.map(|st| st.contains(wk)).unwrap_or(false) {
-                    cost += w;
-                }
+    for (wk, wv) in weights.pairs() {
+        if !expected.contains(wk) {
+            let w = wv.to_number();
+            total += w;
+            if state.map(|st| st.contains(wk)).unwrap_or(false) {
+                cost += w;
             }
         }
     }
@@ -104,6 +94,33 @@ pub fn divergence(exoj: &Value, state: Option<&Value>) -> f64 {
         0.0
     } else {
         cost / total
+    }
+}
+
+/// `want.to_js_string() != got.to_js_string()` without the allocations on the
+/// variants the deadband walk actually hits (Str/Bool/Num). Exotic shapes fall
+/// back to the original allocated comparison — same result, byte-identical.
+fn js_string_eq(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::Str(x), Value::Str(y)) => x == y,
+        (Value::Str(x), Value::Bool(y)) => *x == if *y { "true" } else { "false" },
+        (Value::Bool(x), Value::Str(y)) => *y == if *x { "true" } else { "false" },
+        (Value::Bool(x), Value::Bool(y)) => x == y,
+        (Value::Num(x), Value::Str(y)) => js_to_string_eq(*x, y),
+        (Value::Str(x), Value::Num(y)) => js_to_string_eq(*y, x),
+        (Value::Num(x), Value::Num(y)) => js_to_string_eq(*x, &js_number_str(*y)),
+        _ => a.to_js_string() == b.to_js_string(),
+    }
+}
+
+fn js_number_str(x: f64) -> String {
+    js_number(x).unwrap_or_else(|| "NaN".into())
+}
+
+fn js_to_string_eq(x: f64, sref: &str) -> bool {
+    match js_number(x) {
+        Some(t) => t == sref,
+        None => "NaN" == sref,
     }
 }
 
@@ -132,19 +149,148 @@ pub fn auto_move(exoj: &Value, state: &Value) -> Option<Value> {
     None
 }
 
-/// `{divergence, breach, margin}` — breach iff d > max STRICT (the pin seam).
-pub fn deadband_verdict(exoj: &Value, state: &Value) -> Value {
+/// `(divergence, breach, margin)` without the Value envelope — O1 fix class B
+/// (QB7b §2.3). Same arithmetic, same strict-breach seam; `deadband_verdict`
+/// is now the thin oracle-shaped wrapper over it.
+pub fn deadband_verdict_scalars(exoj: &Value, state: &Value) -> (f64, bool, f64) {
     let d = divergence(exoj, Some(state));
     let max = exoj
         .get("deadband")
         .and_then(|db| db.get("max"))
         .map(|v| v.to_number())
         .unwrap_or(f64::NAN);
+    (d, d > max, max - d)
+}
+
+/// `{divergence, breach, margin}` — breach iff d > max STRICT (the pin seam).
+pub fn deadband_verdict(exoj: &Value, state: &Value) -> Value {
+    let (d, breach, margin) = deadband_verdict_scalars(exoj, state);
     obj(vec![
         ("divergence", Value::Num(d)),
-        ("breach", Value::Bool(d > max)),
-        ("margin", Value::Num(max - d)),
+        ("breach", Value::Bool(breach)),
+        ("margin", Value::Num(margin)),
     ])
+}
+
+// ------------------------------------------------------- typed deadband view
+
+/// Precompiled, borrowed view of `exoj.deadband` (O1 fix class C, QB7b §2.3
+/// "typed PATROL/deadband struct for the bench + hot path; Value API remains").
+/// `compile` walks expected/weights ONCE; each `divergence` call then touches
+/// only `state`. Accumulation order is unchanged from the Value-API path
+/// (expected pairs in insertion order, then weights-only keys in insertion
+/// order), so results are bit-identical — see `t_o1_*` differential tests.
+#[derive(Debug)]
+pub struct DeadbandView<'a> {
+    entries: Vec<(&'a str, f64, Want<'a>)>,
+    extras: Vec<(&'a str, f64)>,
+    max: f64,
+}
+
+#[derive(Debug)]
+enum Want<'a> {
+    Num(f64),
+    /// Pre-rendered `String(v)` for Str/Bool wants (bools borrow 'static text).
+    Str(&'a str),
+    /// Everything else: rendered once at compile time.
+    Other(String),
+}
+
+impl<'a> DeadbandView<'a> {
+    /// Snapshot the envelope. No arithmetic happens here beyond ToNumber on
+    /// weights/max — the same coercions the Value-API path re-derives per call.
+    pub fn compile(exoj: &'a Value) -> Self {
+        let deadband = exoj.get("deadband").unwrap_or(&Value::Undefined);
+        let expected = deadband.get("expected").unwrap_or(&Value::Undefined);
+        let weights = deadband.get("weights").unwrap_or(&Value::Undefined);
+        let mut entries = Vec::with_capacity(expected.pairs().len());
+        for (k, want) in expected.pairs() {
+            let w = match weights.get(k) {
+                None | Some(Value::Undefined) | Some(Value::Null) => 0.1,
+                Some(v) => v.to_number(),
+            };
+            let want = match want {
+                Value::Num(x) => Want::Num(*x),
+                Value::Str(t) => Want::Str(t),
+                Value::Bool(b) => Want::Str(if *b { "true" } else { "false" }),
+                other => Want::Other(other.to_js_string()),
+            };
+            entries.push((k.as_str(), w, want));
+        }
+        let mut extras = Vec::new();
+        for (wk, wv) in weights.pairs() {
+            if !expected.contains(wk) {
+                extras.push((wk.as_str(), wv.to_number()));
+            }
+        }
+        let max = deadband
+            .get("max")
+            .map(|v| v.to_number())
+            .unwrap_or(f64::NAN);
+        Self {
+            entries,
+            extras,
+            max,
+        }
+    }
+
+    /// Bit-identical to `divergence(exoj, state)` for the `exoj` this view was
+    /// compiled from (state may differ freely).
+    pub fn divergence(&self, state: Option<&Value>) -> f64 {
+        let mut cost = 0.0f64;
+        let mut total = 0.0f64;
+        for (k, w, want) in &self.entries {
+            total += w;
+            let got = state.and_then(|st| st.get(k)).unwrap_or(&Value::Undefined);
+            if matches!(got, Value::Undefined | Value::Null) {
+                cost += w;
+                continue;
+            }
+            match (want, got) {
+                (Want::Num(x), Value::Num(y)) => {
+                    let (x, y) = (*x, *y);
+                    cost += w * js_min(1.0, (y - x).abs() / js_max(1.0, x.abs()));
+                }
+                _ => {
+                    if want_ne_got(want, got) {
+                        cost += w;
+                    }
+                }
+            }
+        }
+        for (wk, w) in &self.extras {
+            total += w;
+            if state.map(|st| st.contains(wk)).unwrap_or(false) {
+                cost += w;
+            }
+        }
+        if total == 0.0 {
+            0.0
+        } else {
+            cost / total
+        }
+    }
+
+    /// `(divergence, breach, margin)`; same strict seam as the Value API.
+    pub fn verdict(&self, state: &Value) -> (f64, bool, f64) {
+        let d = self.divergence(Some(state));
+        (d, d > self.max, self.max - d)
+    }
+}
+
+/// `String(want) != String(got)` without allocating on the common variants;
+/// exotic shapes fall back to the original allocated comparison.
+fn want_ne_got(want: &Want, got: &Value) -> bool {
+    match (want, got) {
+        (Want::Str(t), Value::Str(u)) => *t != u,
+        (Want::Str(t), Value::Bool(b)) => *t != if *b { "true" } else { "false" },
+        (Want::Str(t), Value::Num(x)) => !js_to_string_eq(*x, t),
+        (Want::Num(x), Value::Str(t)) => !js_to_string_eq(*x, t),
+        (Want::Num(x), Value::Bool(b)) => !js_to_string_eq(*x, if *b { "true" } else { "false" }),
+        (Want::Str(t), other) => *t != other.to_js_string(),
+        (Want::Num(x), other) => js_number_str(*x) != other.to_js_string(),
+        (Want::Other(s), other) => *s != other.to_js_string(),
+    }
 }
 
 // -------------------------------------------------------------------- compiler

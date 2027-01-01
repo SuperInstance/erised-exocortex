@@ -5,8 +5,8 @@
 //! b53e9e87). cargo test does not spawn Node.
 
 use erised_exocortex::{
-    auto_move, compile_exojs, deadband_verdict, divergence, token_economics, CompileOpts,
-    ExocortexTable,
+    auto_move, compile_exojs, deadband_verdict, deadband_verdict_scalars, divergence,
+    token_economics, CompileOpts, DeadbandView, ExocortexTable,
 };
 use erised_seq::canon::cmp_utf16;
 use erised_seq::jsnum::js_number;
@@ -238,6 +238,69 @@ fn t5_scar_law_survives_rewind() {
     );
 }
 
+#[test]
+fn t_o1_view_matches_value_api() {
+    // Every golden divergence case + a deterministic mulberry32 fuzz over
+    // {Num, Str, Bool, missing, extra-key} states: the typed view and the
+    // scalar/Value paths must agree BIT-EXACTLY (to_bits).
+    let patrol = patrol();
+    let view = DeadbandView::compile(&patrol);
+    let check = |state: &Value| {
+        let a = divergence(&patrol, Some(state));
+        let b = view.divergence(Some(state));
+        assert_eq!(
+            a.to_bits(),
+            b.to_bits(),
+            "view divergence {}",
+            state.stringify()
+        );
+        let (d1, br1, m1) = deadband_verdict_scalars(&patrol, state);
+        let (d2, br2, m2) = view.verdict(state);
+        assert_eq!(
+            (d1.to_bits(), br1, m1.to_bits()),
+            (d2.to_bits(), br2, m2.to_bits())
+        );
+        let v = deadband_verdict(&patrol, state);
+        assert_eq!(
+            v.get("divergence").unwrap().as_f64().unwrap().to_bits(),
+            d2.to_bits()
+        );
+    };
+    for c in golden("pins/divergence.json").get("cases").unwrap().items() {
+        check(c.get("state").unwrap());
+    }
+    let keys = ["stalls", "drunk", "guards", "threat", "zzz"];
+    let mut rng = erised_seq::rng::mulberry32(0x010D1CE);
+    for _ in 0..512 {
+        let mut st: Vec<(String, Value)> = Vec::new();
+        for k in keys.iter() {
+            let pick = rng.next_f64();
+            if pick < 0.2 {
+                continue;
+            } else if pick < 0.5 {
+                st.push((
+                    (*k).to_string(),
+                    Value::Num((rng.next_f64() * 30.0).floor()),
+                ));
+            } else if pick < 0.75 {
+                st.push(((*k).to_string(), Value::Bool(rng.next_f64() < 0.5)));
+            } else {
+                let pool = ["fountain", "gone", "counter", "true", "14", "high"];
+                st.push((
+                    (*k).to_string(),
+                    s(pool[(rng.next_f64() * pool.len() as f64) as usize]),
+                ));
+            }
+        }
+        check(&Value::Obj(st));
+    }
+    // state=None and empty-state seams
+    assert_eq!(
+        divergence(&patrol, None).to_bits(),
+        view.divergence(None).to_bits()
+    );
+    check(&obj(vec![]));
+}
 #[test]
 fn t6_divergence_math() {
     let patrol = patrol();
