@@ -55,48 +55,38 @@ fn def<'a>(v: Option<&'a Value>, fallback: &'a Value) -> &'a Value {
 /// normalized, missing keys full weight (exocortex.mjs `divergence`).
 pub fn divergence(exoj: &Value, state: Option<&Value>) -> f64 {
     let deadband = exoj.get("deadband").unwrap_or(&Value::Undefined);
-    let expected = deadband
-        .get("expected")
-        .cloned()
-        .unwrap_or(Value::Undefined);
-    let weights = deadband.get("weights").cloned().unwrap_or(Value::Undefined);
-    let all = expected.keys();
-    let zero = Value::Num(0.0);
+    let expected = deadband.get("expected").unwrap_or(&Value::Undefined);
+    let weights = deadband.get("weights").unwrap_or(&Value::Undefined);
     let mut cost = 0.0f64;
     let mut total = 0.0f64;
-    for k in &all {
-        let w = def(weights.get(k), &zero).to_number();
-        let w = if matches!(
-            weights.get(k),
-            None | Some(Value::Undefined) | Some(Value::Null)
-        ) {
-            0.1
-        } else {
-            w
+    // Borrowed walk: `expected.pairs()` yields (key, want) directly — no
+    // `keys()` Vec<String>, no expected/weights/want/got clones (O1 class A,
+    // QB7b §2.3). Arithmetic order is byte-for-byte the port's original.
+    for (k, want) in expected.pairs() {
+        let wv = weights.get(k);
+        let w = match wv {
+            None | Some(Value::Undefined) | Some(Value::Null) => 0.1,
+            Some(v) => v.to_number(),
         };
         total += w;
-        let want = expected.get(k).cloned().unwrap_or(Value::Undefined);
-        let got = state.and_then(|st| st.get(k)).cloned();
-        let got = got.unwrap_or(Value::Undefined);
+        let got = state.and_then(|st| st.get(k)).unwrap_or(&Value::Undefined);
         if matches!(got, Value::Undefined | Value::Null) {
             cost += w;
             continue;
         }
-        if let (Value::Num(want), Value::Num(got)) = (&want, &got) {
+        if let (Value::Num(want), Value::Num(got)) = (want, got) {
             let (want, got) = (*want, *got);
             cost += w * js_min(1.0, (got - want).abs() / js_max(1.0, want.abs()));
-        } else if want.to_js_string() != got.to_js_string() {
+        } else if !js_string_eq(want, got) {
             cost += w;
         }
     }
-    if let Value::Obj(pairs) = &weights {
-        for (wk, wv) in pairs {
-            if !expected.contains(wk) {
-                let w = wv.to_number();
-                total += w;
-                if state.map(|st| st.contains(wk)).unwrap_or(false) {
-                    cost += w;
-                }
+    for (wk, wv) in weights.pairs() {
+        if !expected.contains(wk) {
+            let w = wv.to_number();
+            total += w;
+            if state.map(|st| st.contains(wk)).unwrap_or(false) {
+                cost += w;
             }
         }
     }
@@ -104,6 +94,33 @@ pub fn divergence(exoj: &Value, state: Option<&Value>) -> f64 {
         0.0
     } else {
         cost / total
+    }
+}
+
+/// `want.to_js_string() != got.to_js_string()` without the allocations on the
+/// variants the deadband walk actually hits (Str/Bool/Num). Exotic shapes fall
+/// back to the original allocated comparison — same result, byte-identical.
+fn js_string_eq(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::Str(x), Value::Str(y)) => x == y,
+        (Value::Str(x), Value::Bool(y)) => *x == if *y { "true" } else { "false" },
+        (Value::Bool(x), Value::Str(y)) => *y == if *x { "true" } else { "false" },
+        (Value::Bool(x), Value::Bool(y)) => x == y,
+        (Value::Num(x), Value::Str(y)) => js_to_string_eq(*x, y),
+        (Value::Str(x), Value::Num(y)) => js_to_string_eq(*y, x),
+        (Value::Num(x), Value::Num(y)) => js_to_string_eq(*x, &js_number_str(*y)),
+        _ => a.to_js_string() == b.to_js_string(),
+    }
+}
+
+fn js_number_str(x: f64) -> String {
+    js_number(x).unwrap_or_else(|| "NaN".into())
+}
+
+fn js_to_string_eq(x: f64, sref: &str) -> bool {
+    match js_number(x) {
+        Some(t) => t == sref,
+        None => "NaN" == sref,
     }
 }
 
