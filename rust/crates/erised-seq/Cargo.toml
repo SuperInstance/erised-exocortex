@@ -1,0 +1,17 @@
+[package]
+name = "erised-seq"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "MIT"
+description = "Rewindable sha256-chained TTRPG ledger: erised-sequencer semantics in Rust (vendored sha256 + mulberry32, zero deps). JS oracle: SuperInstance/erised-exocortex engine.mjs."
+repository = "https://github.com/SuperInstance/erised-exocortex"
+readme = "README.md"
+keywords = ["ledger", "sha256", "ttrpg", "deterministic", "chain"]
+categories = ["cryptography", "games"]
+
+include = ["/src", "/README.md"]
+
+[lib]
+name = "erised_seq"
+path = "src/lib.rs"

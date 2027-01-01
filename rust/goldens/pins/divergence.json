@@ -1,0 +1,107 @@
+{
+  "cases": [
+    {
+      "state": {
+        "stalls": 14,
+        "drunk": true,
+        "guards": "fountain"
+      },
+      "want": 0,
+      "verdict": {
+        "divergence": 0,
+        "breach": false,
+        "margin": 0.31
+      }
+    },
+    {
+      "state": {},
+      "want": 1,
+      "verdict": {
+        "divergence": 1,
+        "breach": true,
+        "margin": -0.69
+      }
+    },
+    {
+      "state": {
+        "stalls": 7,
+        "drunk": true,
+        "guards": "fountain"
+      },
+      "want": 0.25,
+      "verdict": {
+        "divergence": 0.25,
+        "breach": false,
+        "margin": 0.06
+      }
+    },
+    {
+      "state": {
+        "stalls": 6,
+        "drunk": false,
+        "guards": "gone"
+      },
+      "want": 0.7857142857142856,
+      "verdict": {
+        "divergence": 0.7857142857142856,
+        "breach": true,
+        "margin": -0.4757142857142856
+      }
+    },
+    {
+      "state": {
+        "stalls": 2,
+        "drunk": false,
+        "guards": "gone"
+      },
+      "want": 0.9285714285714286,
+      "verdict": {
+        "divergence": 0.9285714285714286,
+        "breach": true,
+        "margin": -0.6185714285714285
+      }
+    },
+    {
+      "state": {
+        "stalls": 14,
+        "drunk": true,
+        "guards": "fountain",
+        "extra": 3
+      },
+      "want": 0,
+      "verdict": {
+        "divergence": 0,
+        "breach": false,
+        "margin": 0.31
+      }
+    },
+    {
+      "state": {
+        "stalls": 14,
+        "drunk": "true",
+        "guards": "fountain"
+      },
+      "want": 0,
+      "verdict": {
+        "divergence": 0,
+        "breach": false,
+        "margin": 0.31
+      }
+    },
+    {
+      "state": {
+        "stalls": "14",
+        "drunk": true,
+        "guards": "fountain"
+      },
+      "want": 0,
+      "verdict": {
+        "divergence": 0,
+        "breach": false,
+        "margin": 0.31
+      }
+    }
+  ],
+  "autoMoveHighThreat": "shadow",
+  "autoMoveNoThreat": "circle"
+}

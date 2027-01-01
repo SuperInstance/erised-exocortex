@@ -1,0 +1,25 @@
+[package]
+name = "erised-exocortex"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "MIT"
+description = "Autopilot layer over erised-seq: divergence, deadband verdicts, ExoJ compiler, token economics, HMAC checkpoints (zero deps; erised-seq path dep). JS oracle: exocortex.mjs."
+repository = "https://github.com/SuperInstance/erised-exocortex"
+readme = "README.md"
+keywords = ["deadband", "ledger", "autopilot", "deterministic", "cli"]
+categories = ["cryptography", "games"]
+default-run = "erised-exocortex"
+
+include = ["/src", "/README.md"]
+
+[lib]
+name = "erised_exocortex"
+path = "src/lib.rs"
+
+[[bin]]
+name = "erised-exocortex"
+path = "src/main.rs"
+
+[dependencies]
+erised-seq = { path = "../erised-seq", version = "0.1.0" }

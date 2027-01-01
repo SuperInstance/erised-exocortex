@@ -1,0 +1,42 @@
+{
+  "note": "RUST-minted checkpoint fixtures verified by the JS oracle (node v22.23.4) via engine.mjs verifyCheckpoint — reverse direction of gate 6. Regenerate: rust/target/release/erised-exocortex mint <night> <pass> -> rust/tools/rust_mints.json, then run this script.",
+  "passphrase": "lane-c-differential-test-passphrase-2026",
+  "results": [
+    {
+      "file": "nights/vesper-session.json",
+      "jsVerify": {
+        "ok": true
+      },
+      "cp": {
+        "seq": 178,
+        "tip": "2ba6142762cf6aeb5cc530632d3eb8df44a9061cde4ea26eef46ec286fe91059",
+        "sig": "ab2bb20c1e2b7ce5548e889da1ad27dfe98ca277bacb148e6e0c3e4fec56429b"
+      },
+      "tipMatchesChain": true
+    },
+    {
+      "file": "nights/vesper-act2-session.json",
+      "jsVerify": {
+        "ok": true
+      },
+      "cp": {
+        "seq": 206,
+        "tip": "b3892b4cf40417cef8a2694241ffa4945b5cd63fcd0e0932cadbf2e0da09fb02",
+        "sig": "2fb05dda2375aeabaea16be44493809bf5dc9b77bd14fda3e5c9e24f349060df"
+      },
+      "tipMatchesChain": true
+    },
+    {
+      "file": "nights/vesper-act3-session.json",
+      "jsVerify": {
+        "ok": true
+      },
+      "cp": {
+        "seq": 209,
+        "tip": "1d1163573db5ded5b75ffb565b6035fdcdd3bdfa16cdd932b86e138747e8451f",
+        "sig": "bc1eadbf97fe98d78e4da94ed7bbe7928e3f3ea8235ccf9d9b3130532954ff8d"
+      },
+      "tipMatchesChain": true
+    }
+  ]
+}

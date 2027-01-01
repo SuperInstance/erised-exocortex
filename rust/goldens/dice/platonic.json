@@ -1,0 +1,437 @@
+{
+  "note": "seed = parseInt(sha(mat|solid|n).slice(0,8),16); mulberry32; 1+floor(rng*sides)",
+  "cases": [
+    {
+      "solid": "d4",
+      "n": 1,
+      "seedMaterial": "genesis|1",
+      "roll": {
+        "solid": "d4",
+        "sides": 4,
+        "rolls": [
+          2
+        ],
+        "sum": 2,
+        "max": 0,
+        "seed": "6417af86"
+      }
+    },
+    {
+      "solid": "d4",
+      "n": 4,
+      "seedMaterial": "0000000000000000000000000000000000000000000000000000000000000000|2",
+      "roll": {
+        "solid": "d4",
+        "sides": 4,
+        "rolls": [
+          3,
+          4,
+          2,
+          4
+        ],
+        "sum": 13,
+        "max": 2,
+        "seed": "eb6822b0"
+      }
+    },
+    {
+      "solid": "d4",
+      "n": 20,
+      "seedMaterial": "a|b",
+      "roll": {
+        "solid": "d4",
+        "sides": 4,
+        "rolls": [
+          2,
+          2,
+          3,
+          2,
+          1,
+          4,
+          1,
+          2,
+          1,
+          1,
+          1,
+          1,
+          4,
+          4,
+          2,
+          2,
+          1,
+          1,
+          1,
+          2
+        ],
+        "sum": 38,
+        "max": 3,
+        "seed": "588aed81"
+      }
+    },
+    {
+      "solid": "d6",
+      "n": 1,
+      "seedMaterial": "genesis|1",
+      "roll": {
+        "solid": "d6",
+        "sides": 6,
+        "rolls": [
+          2
+        ],
+        "sum": 2,
+        "max": 0,
+        "seed": "7d44cbbb"
+      }
+    },
+    {
+      "solid": "d6",
+      "n": 4,
+      "seedMaterial": "0000000000000000000000000000000000000000000000000000000000000000|2",
+      "roll": {
+        "solid": "d6",
+        "sides": 6,
+        "rolls": [
+          6,
+          5,
+          4,
+          2
+        ],
+        "sum": 17,
+        "max": 1,
+        "seed": "7affa29e"
+      }
+    },
+    {
+      "solid": "d6",
+      "n": 20,
+      "seedMaterial": "a|b",
+      "roll": {
+        "solid": "d6",
+        "sides": 6,
+        "rolls": [
+          2,
+          3,
+          4,
+          2,
+          5,
+          2,
+          5,
+          4,
+          5,
+          4,
+          1,
+          1,
+          2,
+          4,
+          4,
+          6,
+          5,
+          6,
+          6,
+          2
+        ],
+        "sum": 73,
+        "max": 3,
+        "seed": "8fbe9cff"
+      }
+    },
+    {
+      "solid": "d8",
+      "n": 1,
+      "seedMaterial": "genesis|1",
+      "roll": {
+        "solid": "d8",
+        "sides": 8,
+        "rolls": [
+          5
+        ],
+        "sum": 5,
+        "max": 0,
+        "seed": "87981433"
+      }
+    },
+    {
+      "solid": "d8",
+      "n": 4,
+      "seedMaterial": "0000000000000000000000000000000000000000000000000000000000000000|2",
+      "roll": {
+        "solid": "d8",
+        "sides": 8,
+        "rolls": [
+          8,
+          2,
+          2,
+          8
+        ],
+        "sum": 20,
+        "max": 2,
+        "seed": "78ebbe4d"
+      }
+    },
+    {
+      "solid": "d8",
+      "n": 20,
+      "seedMaterial": "a|b",
+      "roll": {
+        "solid": "d8",
+        "sides": 8,
+        "rolls": [
+          6,
+          7,
+          4,
+          2,
+          1,
+          7,
+          8,
+          8,
+          2,
+          4,
+          6,
+          5,
+          8,
+          6,
+          6,
+          1,
+          1,
+          4,
+          8,
+          4
+        ],
+        "sum": 98,
+        "max": 4,
+        "seed": "44cc13bc"
+      }
+    },
+    {
+      "solid": "d10",
+      "n": 1,
+      "seedMaterial": "genesis|1",
+      "roll": {
+        "solid": "d10",
+        "sides": 10,
+        "rolls": [
+          3
+        ],
+        "sum": 3,
+        "max": 0,
+        "seed": "3d636e86"
+      }
+    },
+    {
+      "solid": "d10",
+      "n": 4,
+      "seedMaterial": "0000000000000000000000000000000000000000000000000000000000000000|2",
+      "roll": {
+        "solid": "d10",
+        "sides": 10,
+        "rolls": [
+          1,
+          9,
+          10,
+          4
+        ],
+        "sum": 24,
+        "max": 1,
+        "seed": "0bf838e3"
+      }
+    },
+    {
+      "solid": "d10",
+      "n": 20,
+      "seedMaterial": "a|b",
+      "roll": {
+        "solid": "d10",
+        "sides": 10,
+        "rolls": [
+          7,
+          6,
+          1,
+          8,
+          4,
+          10,
+          4,
+          5,
+          8,
+          4,
+          9,
+          6,
+          8,
+          4,
+          5,
+          1,
+          10,
+          7,
+          5,
+          10
+        ],
+        "sum": 122,
+        "max": 3,
+        "seed": "cedbb3e4"
+      }
+    },
+    {
+      "solid": "d12",
+      "n": 1,
+      "seedMaterial": "genesis|1",
+      "roll": {
+        "solid": "d12",
+        "sides": 12,
+        "rolls": [
+          11
+        ],
+        "sum": 11,
+        "max": 0,
+        "seed": "fdc760b1"
+      }
+    },
+    {
+      "solid": "d12",
+      "n": 4,
+      "seedMaterial": "0000000000000000000000000000000000000000000000000000000000000000|2",
+      "roll": {
+        "solid": "d12",
+        "sides": 12,
+        "rolls": [
+          12,
+          6,
+          9,
+          3
+        ],
+        "sum": 30,
+        "max": 1,
+        "seed": "fa298d6c"
+      }
+    },
+    {
+      "solid": "d12",
+      "n": 20,
+      "seedMaterial": "a|b",
+      "roll": {
+        "solid": "d12",
+        "sides": 12,
+        "rolls": [
+          2,
+          12,
+          5,
+          11,
+          6,
+          8,
+          8,
+          5,
+          5,
+          3,
+          1,
+          12,
+          6,
+          3,
+          12,
+          12,
+          3,
+          6,
+          7,
+          7
+        ],
+        "sum": 134,
+        "max": 4,
+        "seed": "9984f745"
+      }
+    },
+    {
+      "solid": "d20",
+      "n": 1,
+      "seedMaterial": "genesis|1",
+      "roll": {
+        "solid": "d20",
+        "sides": 20,
+        "rolls": [
+          2
+        ],
+        "sum": 2,
+        "max": 0,
+        "seed": "221942fe"
+      }
+    },
+    {
+      "solid": "d20",
+      "n": 4,
+      "seedMaterial": "0000000000000000000000000000000000000000000000000000000000000000|2",
+      "roll": {
+        "solid": "d20",
+        "sides": 20,
+        "rolls": [
+          19,
+          4,
+          11,
+          7
+        ],
+        "sum": 41,
+        "max": 0,
+        "seed": "461c41b0"
+      }
+    },
+    {
+      "solid": "d20",
+      "n": 20,
+      "seedMaterial": "a|b",
+      "roll": {
+        "solid": "d20",
+        "sides": 20,
+        "rolls": [
+          1,
+          15,
+          3,
+          2,
+          8,
+          7,
+          16,
+          6,
+          2,
+          14,
+          7,
+          11,
+          1,
+          3,
+          20,
+          8,
+          11,
+          15,
+          2,
+          15
+        ],
+        "sum": 167,
+        "max": 1,
+        "seed": "f075685a"
+      }
+    },
+    {
+      "solid": "d20",
+      "n": 1,
+      "seedMaterial": "pin10-derived",
+      "roll": {
+        "solid": "d20",
+        "sides": 20,
+        "rolls": [
+          8
+        ],
+        "sum": 8,
+        "max": 0,
+        "seed": "aab73d2e"
+      },
+      "tipBefore": "d661c879e6d142f4ccdefa4b013c7f9ecceb4007799ce712ee7037ca2acb5931"
+    }
+  ],
+  "pin10DerivedTipChain": [
+    8,
+    1,
+    15,
+    8,
+    2,
+    7,
+    14,
+    7,
+    12,
+    10,
+    20,
+    10
+  ]
+}
