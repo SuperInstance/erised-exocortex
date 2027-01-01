@@ -6,15 +6,28 @@
 /// JS Number::toString base 10 for finite x. None for NaN/±Infinity
 /// (JSON.stringify renders those as "null"; String() keeps "NaN"/"Infinity").
 pub fn js_number(x: f64) -> Option<String> {
+    let mut out = String::new();
+    if js_number_into(&mut out, x) {
+        Some(out)
+    } else {
+        None
+    }
+}
+
+/// Same bytes as `js_number`, written in place into the caller's buffer
+/// (O2 append/canon hot path — no per-number String allocation). On `false`
+/// (NaN/±Infinity) `out` is left unchanged.
+pub fn js_number_into(out: &mut String, x: f64) -> bool {
     if x.is_nan() {
-        return None;
+        return false;
     }
     if x == 0.0 {
         // covers both +0 and -0 (JSON.stringify(-0) === "0")
-        return Some("0".into());
+        out.push('0');
+        return true;
     }
     if !x.is_finite() {
-        return None;
+        return false;
     }
     let neg = x < 0.0;
     let ax = x.abs();
@@ -33,7 +46,6 @@ pub fn js_number(x: f64) -> Option<String> {
     let k = digits.len() as i32; // significant digit count (digits are ASCII)
                                  // Rust: x = d.ddd * 10^exp with k digits  =>  ES s * 10^(n-k) = x => n = exp + 1
     let nn = exp + 1;
-    let mut out = String::new();
     if neg {
         out.push('-');
     }
@@ -72,7 +84,7 @@ pub fn js_number(x: f64) -> Option<String> {
         }
         out.push_str(&m.abs().to_string());
     }
-    Some(out)
+    true
 }
 
 /// JS `Math.round` (half toward +INFINITY, NOT away from zero).
@@ -185,4 +197,73 @@ pub fn js_to_fixed(x: f64, f: usize) -> String {
         out.extend(frac_part.iter().take(f));
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// O2: `js_number_into` must be byte-identical to `js_number` (and leave
+    /// the buffer untouched on None) — specials + random bit patterns + the
+    /// dense small-integer band every chain seq rides in.
+    #[test]
+    fn js_number_into_matches_js_number() {
+        fn check(x: f64) {
+            let mut s = String::from("PFX|");
+            let ok = js_number_into(&mut s, x);
+            match js_number(x) {
+                Some(t) => {
+                    assert!(ok, "x bits {}", x.to_bits());
+                    assert_eq!(&s["PFX|".len()..], t, "x bits {}", x.to_bits());
+                }
+                None => {
+                    assert!(!ok);
+                    assert_eq!(s, "PFX|", "x bits {}", x.to_bits());
+                }
+            }
+        }
+        let specials = [
+            0.0,
+            -0.0,
+            1.0,
+            -1.0,
+            0.1,
+            -0.1,
+            0.5,
+            1e6,
+            1e15,
+            1e16,
+            1e17,
+            1e20,
+            1e21,
+            -1e21,
+            1e22,
+            1e-7,
+            1e-6,
+            5e-324,
+            1.7976931348623157e308,
+            -1.7976931348623157e308,
+            2.2250738585072014e-308,
+            0.000001,
+            1234567890123456789012.0,
+            1.0 / 3.0,
+            f64::NAN,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+        ];
+        for x in specials {
+            check(x);
+        }
+        let mut rng = crate::rng::mulberry32(0x02D0D4);
+        for _ in 0..100_000 {
+            let hi = (rng.next_f64() * u32::MAX as f64) as u64;
+            let lo = (rng.next_f64() * u32::MAX as f64) as u64;
+            check(f64::from_bits((hi << 32) | lo));
+        }
+        for i in 0..10_000i64 {
+            check(i as f64);
+            check(-i as f64);
+            check(i as f64 + 0.25);
+        }
+    }
 }

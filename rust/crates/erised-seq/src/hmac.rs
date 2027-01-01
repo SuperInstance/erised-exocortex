@@ -18,10 +18,7 @@ pub fn hmac_sha256(key: &[u8], msg: &[u8]) -> [u8; 32] {
 }
 
 pub fn hmac_sha256_hex(key: &[u8], msg: &[u8]) -> String {
-    let d = hmac_sha256(key, msg);
-    let mut s = String::with_capacity(64);
-    for b in d {
-        s.push_str(&format!("{b:02x}"));
-    }
-    s
+    // O2: shared lookup-table hex (same bytes as the old format! loop; M0
+    // receipt — format!-hex cost 923 ns per hash).
+    crate::sha256::hex(&hmac_sha256(key, msg))
 }
