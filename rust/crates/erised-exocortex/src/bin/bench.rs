@@ -214,7 +214,7 @@ fn main() {
         .get("payload")
         .unwrap()
         .clone();
-    report("append_throughput", 3, |_| {
+    report("append_throughput", 5, |_| {
         let mut seq = Sequencer::new();
         seq.append("init", obj(vec![("name", s("bench"))]), false);
         for _ in 0..100_000 {

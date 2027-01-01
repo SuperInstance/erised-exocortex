@@ -36,7 +36,7 @@ bench("night_replay", 10, () => {
 
 // B2 append_throughput
 const sample = JSON.parse(texts[0]).ops.find((o) => o.op === "strategy").payload;
-bench("append_throughput", 3, () => {
+bench("append_throughput", 5, () => {
   const seq = new Sequencer();
   seq.append("init", { name: "bench" }, {});
   for (let i = 0; i < 1e5; i++) seq.append("strategy", sample, {});
