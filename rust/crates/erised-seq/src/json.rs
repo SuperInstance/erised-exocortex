@@ -5,7 +5,7 @@
 //! payload objects can hold `undefined` values, which `JSON.stringify` drops
 //! from objects and renders as `null` inside arrays.
 
-use crate::jsnum::js_number;
+use crate::jsnum::{js_number, js_number_into};
 
 #[derive(Clone, Debug)]
 pub enum Value {
@@ -215,12 +215,20 @@ impl Value {
         push_with_list(&mut out, self, list);
         out
     }
+
+    /// Same bytes as `stringify_with_list`, written into a caller-reused
+    /// buffer with a borrowed key list (O2 append hot path — no per-call
+    /// String and no per-key allocations).
+    pub fn stringify_with_list_into(&self, list: &[&str], out: &mut String) {
+        push_with_list(out, self, list);
+    }
 }
 
 fn push_num(out: &mut String, x: f64) {
-    match js_number(x) {
-        Some(t) => out.push_str(&t),
-        None => out.push_str("null"), // JSON.stringify(NaN/Infinity) === "null"
+    // O2: digits written straight into `out` (js_number_into is byte-identical
+    // to js_number; JSON.stringify(NaN/Infinity) === "null")
+    if !js_number_into(out, x) {
+        out.push_str("null");
     }
 }
 
@@ -340,7 +348,7 @@ fn push_pretty(out: &mut String, v: &Value, step: usize, depth: usize) {
     }
 }
 
-fn push_with_list(out: &mut String, v: &Value, list: &[String]) {
+fn push_with_list<S: AsRef<str>>(out: &mut String, v: &Value, list: &[S]) {
     match v {
         Value::Undefined => {}
         Value::Null => out.push_str("null"),
@@ -366,7 +374,12 @@ fn push_with_list(out: &mut String, v: &Value, list: &[String]) {
             out.push('{');
             let mut first = true;
             for key in list {
-                let val = match pairs.iter().find(|(k, _)| k == key).map(|(_, v)| v) {
+                let key = key.as_ref();
+                let val = match pairs
+                    .iter()
+                    .find(|(k, _)| k.as_str() == key)
+                    .map(|(_, v)| v)
+                {
                     Some(v) if !matches!(v, Value::Undefined) => v,
                     _ => continue,
                 };

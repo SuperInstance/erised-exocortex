@@ -35,3 +35,18 @@ pub fn top_level_canon(v: &Value) -> String {
     let list = canon_key_list(v);
     v.stringify_with_list(&list)
 }
+
+/// Same bytes as `top_level_canon`, written into a caller-reused buffer (O2
+/// append hot path). For `Obj` payloads the sorted key list borrows the
+/// payload's strings (no per-key String allocation); anything else falls
+/// back to the allocating path — both run the identical `push_with_list`.
+pub fn top_level_canon_into(v: &Value, out: &mut String) {
+    match v {
+        Value::Obj(pairs) => {
+            let mut keys: Vec<&str> = pairs.iter().map(|(k, _)| k.as_str()).collect();
+            keys.sort_by(|a, b| cmp_utf16(a, b));
+            v.stringify_with_list_into(&keys, out);
+        }
+        _ => out.push_str(&top_level_canon(v)),
+    }
+}

@@ -7,12 +7,13 @@
 //! `unwound_at` is an interval index (QB6 §4: rewinds mark [to+1, rseq-1]),
 //! proven equivalent to the JS O(ops^2) scan in tests/rewind_equivalence.
 
-use crate::canon::top_level_canon;
+use crate::canon::{top_level_canon, top_level_canon_into};
 use crate::hmac::hmac_sha256_hex;
-use crate::jsnum::js_number;
+use crate::jsnum::js_number_into;
 use crate::json::{number_from_str, obj, s, Value};
 use crate::rng::mulberry32;
-use crate::sha256::sha256_hex_str;
+use crate::sha256::{sha256_hex, sha256_hex_str};
+use std::cell::RefCell;
 
 /// engine.mjs genesis sentinel.
 pub const GENESIS: &str = "genesis";
@@ -146,24 +147,42 @@ pub struct Sequencer {
     pub ops: Vec<Op>,
 }
 
-fn seq_num(x: f64) -> String {
-    js_number(x).unwrap_or_else(|| "NaN".into())
-}
-
-fn sticky_str(v: &Value) -> String {
-    v.to_js_string()
+thread_local! {
+    /// O2: reused row-preimage buffer. TLS keeps `row_tip`'s signature the
+    /// engine.mjs shape (callers own no scratch); nothing invoked while the
+    /// buffer is borrowed re-enters `row_tip`, so the RefCell never
+    /// double-borrows.
+    static ROW_PREIMAGE: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
 /// Row preimage hash shared by append and verify (single source of truth).
+///
+/// Byte-identical to the pre-O2
+/// `sha(&format!("{}|{}|{}|{}|{}", seq_num, op, canon, prev, sticky))`
+/// composition — proven by tests/o2_row_tip_equivalence.rs (BOTH old paths
+/// embedded there as reference: the old sha mechanics and the old format!
+/// composition, compared over 2048 fuzzed rows + a 300-row chain).
 pub fn row_tip(seq: f64, op: &str, payload: &Value, prev: &str, sticky: &Value) -> String {
-    sha(&format!(
-        "{}|{}|{}|{}|{}",
-        seq_num(seq),
-        op,
-        top_level_canon(payload),
-        prev,
-        sticky_str(sticky)
-    ))
+    ROW_PREIMAGE.with(|cell| {
+        let mut buf = cell.borrow_mut();
+        buf.clear();
+        if !js_number_into(&mut buf, seq) {
+            buf.push_str("NaN"); // old seq_num: js_number(x).unwrap_or("NaN")
+        }
+        buf.push('|');
+        buf.push_str(op);
+        buf.push('|');
+        top_level_canon_into(payload, &mut buf);
+        buf.push('|');
+        buf.push_str(prev);
+        buf.push('|');
+        match sticky {
+            // old sticky_str = Value::to_js_string: Bool renders "true"/"false"
+            Value::Bool(b) => buf.push_str(if *b { "true" } else { "false" }),
+            other => buf.push_str(&other.to_js_string()),
+        }
+        sha256_hex(buf.as_bytes())
+    })
 }
 
 impl Sequencer {
@@ -174,19 +193,17 @@ impl Sequencer {
     /// engine.mjs append(op, payload, opts={sticky}).
     pub fn append(&mut self, op: &str, payload: Value, sticky: bool) -> Op {
         let seq = self.ops.len() as f64 + 1.0;
-        let prev = self
-            .ops
-            .last()
-            .map(|o| o.tip.clone())
-            .unwrap_or_else(|| GENESIS.to_string());
+        // O2: borrow the previous tip (no 64-byte String clone per append);
+        // the owned copy is made once, for the stored row.
+        let prev: &str = self.ops.last().map(|o| o.tip.as_str()).unwrap_or(GENESIS);
         let sticky_v = Value::Bool(sticky);
-        let tip = row_tip(seq, op, &payload, &prev, &sticky_v);
+        let tip = row_tip(seq, op, &payload, prev, &sticky_v);
         let row = Op {
             seq,
             op: op.to_string(),
             payload,
             sticky: sticky_v,
-            prev,
+            prev: prev.to_string(),
             tip,
         };
         self.ops.push(row.clone());
