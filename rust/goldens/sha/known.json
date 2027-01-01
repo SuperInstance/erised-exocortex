@@ -1,0 +1,26 @@
+{
+  "note": "engine.mjs sha() + RFC4231-style HMAC cases",
+  "shaCases": {
+    "empty": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "abc": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+    "preimage1": "a44007e1b9e12f100505f3a22107ec6876389f0308407d9d112c815761aa78d8",
+    "long": "41edece42d63e8d9bf515a9ba6932e1c20cbc9f5a5d134645adb5db1b9737ea3"
+  },
+  "hmacCases": [
+    {
+      "key": "key",
+      "msg": "The quick brown fox jumps over the lazy dog",
+      "want": "f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8"
+    },
+    {
+      "key": "lane-c-differential-test-passphrase-2026",
+      "msg": "{\"seq\":5,\"tip\":\"genesis\"}",
+      "want": "eada70e9a892576ff2b0290f24906d8c4aadc6319deb21d9f22bf1a70e610f73"
+    },
+    {
+      "key": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "msg": "long-key",
+      "want": "f5d638d92edbb0e7f50b0c4eac898754c15db59d891aa87eda2541f1f727f12b"
+    }
+  ]
+}

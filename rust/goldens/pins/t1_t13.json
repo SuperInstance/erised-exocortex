@@ -1,0 +1,154 @@
+{
+  "note": "all pins asserted PASS at generation time; PATROL fixture embedded verbatim",
+  "PATROL": {
+    "exoj": "kestrel.patrol",
+    "version": 1,
+    "owner": "kestrel",
+    "triggerShape": "patrol",
+    "policy": [
+      {
+        "when": {
+          "threat": "high"
+        },
+        "move": "shadow"
+      },
+      {
+        "when": {},
+        "move": "circle"
+      }
+    ],
+    "deadband": {
+      "expected": {
+        "stalls": 14,
+        "drunk": true,
+        "guards": "fountain"
+      },
+      "weights": {
+        "stalls": 0.5,
+        "drunk": 0.3,
+        "guards": 0.2
+      },
+      "max": 0.31
+    },
+    "provenance": {
+      "nights": [
+        1,
+        2
+      ],
+      "occurrences": 4,
+      "payoff": 0.7,
+      "variance": 0.11
+    }
+  },
+  "P": {
+    "T1": {
+      "move": "shadow",
+      "divergence": "0",
+      "runRows": 1,
+      "hasBreach": false,
+      "econ": {
+        "thought_tokens": 0,
+        "full_thought_beats": 0,
+        "auto_beats": 1,
+        "breaches": 0,
+        "reimagines": 0,
+        "reading_tokens": 0,
+        "reads": 0,
+        "total_tokens": 0,
+        "auto_share": 1
+      },
+      "ops": [
+        "e88eb43b07d5ba31d5b13052b0b1a917b04c8e3c5086f2107224fe50ee5659eb",
+        "00efcaaf4923cc0c6f3a3812690f7c6121f0271fa167099cec6bf551e16b703f",
+        "63e85a2a0da67181b29bf835ac28ee86fff2bebb924728877fc278a4882b4238"
+      ]
+    },
+    "T2": {
+      "op": "exoj.breach",
+      "sticky": true,
+      "divGtMax": true,
+      "payloadJson": "{\"exoj\":\"kestrel.patrol\",\"version\":1,\"divergence\":0.786,\"max\":0.31,\"cause\":\"the market did not answer the script\",\"state\":{\"stalls\":6,\"drunk\":false,\"guards\":\"gone\"},\"night\":2}",
+      "verdict": {
+        "divergence": 0.7857142857142856,
+        "breach": true,
+        "margin": -0.4757142857142856
+      }
+    },
+    "T3": {
+      "threw": "DEADBAND_WOULD_BREACH kestrel.patrol d=0.929"
+    },
+    "T4": {
+      "liveCount": 1,
+      "version": 2,
+      "max": 0.45,
+      "afterRetire": 0,
+      "liveJson": "[{\"exoj\":\"kestrel.patrol\",\"version\":2,\"owner\":\"kestrel\",\"triggerShape\":\"patrol\",\"policy\":[{\"when\":{\"threat\":\"high\"},\"move\":\"shadow\"},{\"when\":{},\"move\":\"circle\"}],\"deadband\":{\"expected\":{\"stalls\":14,\"drunk\":true,\"guards\":\"fountain\"},\"weights\":{\"stalls\":0.5,\"drunk\":0.3,\"guards\":0.2},\"max\":0.45},\"provenance\":{\"nights\":[1,2],\"occurrences\":4,\"payoff\":0.7,\"variance\":0.11}}]"
+    },
+    "T5": {
+      "before": 2,
+      "breachSeq": 4,
+      "kept": true,
+      "saidAfter": 0,
+      "finalSaid": 1,
+      "stateJson": "{\"dials\":{},\"ticks\":{},\"scars\":[],\"scenes\":[],\"said\":[],\"rolls\":[],\"name\":\"pin5\",\"seq\":6}",
+      "finalJson": "{\"dials\":{},\"ticks\":{},\"scars\":[],\"scenes\":[],\"said\":[{\"seq\":7,\"who\":\"kestrel\",\"text\":\"again, from the top\"}],\"rolls\":[],\"name\":\"pin5\",\"seq\":7}",
+      "tips": [
+        "1:e8f8f612f9b9e647be48980bd01ae4ebf8401eb0d606cda055fd8caa1b500366",
+        "2:1ff5443ebf14a43a6b20c7f608e67318a403c7bda4bbfd99ef8af146d7536ee4",
+        "3:f577fbe57d3958ad2b11016af8b252a733c4fc50c03ed84ab4de81d7a2caf662",
+        "4:8869cc68298711444e1b309cfcd15ecbedaa9ba15111459ee67d67dd357443f6",
+        "5:9c5018a25588fd584cb84a560793bdfc18781836d1663979ee7327199c6f42b8",
+        "6:30c7b5ee697c1b52de68cde3330b8a8d6e1998380c6916bac9a0ce49eef95bfe",
+        "7:673a9a48ac4f99d542b130f2da57fd5eefa0261542ee004354bf415d9b29c214"
+      ]
+    },
+    "T6": {
+      "zero": "0",
+      "one": "1",
+      "half": "0.25"
+    },
+    "T8": {
+      "few": 0,
+      "neg": 0,
+      "nodom": 0
+    },
+    "T9": {
+      "exportA": "{\"verify\":{\"ok\":true,\"rows\":5,\"tip\":\"2344b3e5a2d8390a4cba98e5e2f65738d1800cb813800f06bf1f817af257ba0b\"},\"state\":{\"dials\":{},\"ticks\":{},\"scars\":[],\"scenes\":[],\"said\":[],\"rolls\":[{\"seq\":5,\"solid\":\"d20\",\"sides\":20,\"rolls\":[16],\"sum\":16,\"max\":0,\"seed\":\"b0f25739\",\"why\":\"twist check\"}],\"name\":\"pin9\",\"seq\":5},\"analytics\":{},\"ops\":[{\"seq\":1,\"op\":\"init\",\"payload\":{\"name\":\"pin9\"},\"sticky\":false,\"prev\":\"genesis\",\"tip\":\"de3ab258a11eb143977ae10ca63df93e95545913ddc32333f6e5896f5bcc5f77\"},{\"seq\":2,\"op\":\"exoj.compile\",\"payload\":{\"exoj\":{\"exoj\":\"kestrel.patrol\",\"version\":1,\"owner\":\"kestrel\",\"triggerShape\":\"patrol\",\"policy\":[{\"when\":{\"threat\":\"high\"},\"move\":\"shadow\"},{\"when\":{},\"move\":\"circle\"}],\"deadband\":{\"expected\":{\"stalls\":14,\"drunk\":true,\"guards\":\"fountain\"},\"weights\":{\"stalls\":0.5,\"drunk\":0.3,\"guards\":0.2},\"max\":0.31},\"provenance\":{\"nights\":[1,2],\"occurrences\":4,\"payoff\":0.7,\"variance\":0.11}}},\"sticky\":false,\"prev\":\"de3ab258a11eb143977ae10ca63df93e95545913ddc32333f6e5896f5bcc5f77\",\"tip\":\"9b89d2dc1f53663211c10c61451f26dfdd6560ad6b5da9ae2f44c036a8b351a8\"},{\"seq\":3,\"op\":\"exoj.run\",\"payload\":{\"exoj\":\"kestrel.patrol\",\"version\":1,\"move\":\"circle\",\"divergence\":0,\"night\":2},\"sticky\":false,\"prev\":\"9b89d2dc1f53663211c10c61451f26dfdd6560ad6b5da9ae2f44c036a8b351a8\",\"tip\":\"81215c639008aeff71769500a376d14e209856ac5bbff91445852c6825ceeaec\"},{\"seq\":4,\"op\":\"exoj.breach\",\"payload\":{\"exoj\":\"kestrel.patrol\",\"version\":1,\"divergence\":0.786,\"max\":0.31,\"cause\":\"surprise\",\"state\":{\"stalls\":6,\"drunk\":false,\"guards\":\"gone\"},\"night\":2},\"sticky\":true,\"prev\":\"81215c639008aeff71769500a376d14e209856ac5bbff91445852c6825ceeaec\",\"tip\":\"01aa06e09f11944e4cfc9670c7e1945c1858961836758ab9418ea6aece8b9744\"},{\"seq\":5,\"op\":\"roll\",\"payload\":{\"solid\":\"d20\",\"sides\":20,\"rolls\":[16],\"sum\":16,\"max\":0,\"seed\":\"b0f25739\",\"why\":\"twist check\"},\"sticky\":false,\"prev\":\"01aa06e09f11944e4cfc9670c7e1945c1858961836758ab9418ea6aece8b9744\",\"tip\":\"2344b3e5a2d8390a4cba98e5e2f65738d1800cb813800f06bf1f817af257ba0b\"}]}",
+      "exportB": "{\"verify\":{\"ok\":true,\"rows\":5,\"tip\":\"2344b3e5a2d8390a4cba98e5e2f65738d1800cb813800f06bf1f817af257ba0b\"},\"state\":{\"dials\":{},\"ticks\":{},\"scars\":[],\"scenes\":[],\"said\":[],\"rolls\":[{\"seq\":5,\"solid\":\"d20\",\"sides\":20,\"rolls\":[16],\"sum\":16,\"max\":0,\"seed\":\"b0f25739\",\"why\":\"twist check\"}],\"name\":\"pin9\",\"seq\":5},\"analytics\":{},\"ops\":[{\"seq\":1,\"op\":\"init\",\"payload\":{\"name\":\"pin9\"},\"sticky\":false,\"prev\":\"genesis\",\"tip\":\"de3ab258a11eb143977ae10ca63df93e95545913ddc32333f6e5896f5bcc5f77\"},{\"seq\":2,\"op\":\"exoj.compile\",\"payload\":{\"exoj\":{\"exoj\":\"kestrel.patrol\",\"version\":1,\"owner\":\"kestrel\",\"triggerShape\":\"patrol\",\"policy\":[{\"when\":{\"threat\":\"high\"},\"move\":\"shadow\"},{\"when\":{},\"move\":\"circle\"}],\"deadband\":{\"expected\":{\"stalls\":14,\"drunk\":true,\"guards\":\"fountain\"},\"weights\":{\"stalls\":0.5,\"drunk\":0.3,\"guards\":0.2},\"max\":0.31},\"provenance\":{\"nights\":[1,2],\"occurrences\":4,\"payoff\":0.7,\"variance\":0.11}}},\"sticky\":false,\"prev\":\"de3ab258a11eb143977ae10ca63df93e95545913ddc32333f6e5896f5bcc5f77\",\"tip\":\"9b89d2dc1f53663211c10c61451f26dfdd6560ad6b5da9ae2f44c036a8b351a8\"},{\"seq\":3,\"op\":\"exoj.run\",\"payload\":{\"exoj\":\"kestrel.patrol\",\"version\":1,\"move\":\"circle\",\"divergence\":0,\"night\":2},\"sticky\":false,\"prev\":\"9b89d2dc1f53663211c10c61451f26dfdd6560ad6b5da9ae2f44c036a8b351a8\",\"tip\":\"81215c639008aeff71769500a376d14e209856ac5bbff91445852c6825ceeaec\"},{\"seq\":4,\"op\":\"exoj.breach\",\"payload\":{\"exoj\":\"kestrel.patrol\",\"version\":1,\"divergence\":0.786,\"max\":0.31,\"cause\":\"surprise\",\"state\":{\"stalls\":6,\"drunk\":false,\"guards\":\"gone\"},\"night\":2},\"sticky\":true,\"prev\":\"81215c639008aeff71769500a376d14e209856ac5bbff91445852c6825ceeaec\",\"tip\":\"01aa06e09f11944e4cfc9670c7e1945c1858961836758ab9418ea6aece8b9744\"},{\"seq\":5,\"op\":\"roll\",\"payload\":{\"solid\":\"d20\",\"sides\":20,\"rolls\":[16],\"sum\":16,\"max\":0,\"seed\":\"b0f25739\",\"why\":\"twist check\"},\"sticky\":false,\"prev\":\"01aa06e09f11944e4cfc9670c7e1945c1858961836758ab9418ea6aece8b9744\",\"tip\":\"2344b3e5a2d8390a4cba98e5e2f65738d1800cb813800f06bf1f817af257ba0b\"}]}"
+    },
+    "T10": {
+      "r1": "{\"solid\":\"d20\",\"sides\":20,\"rolls\":[8],\"sum\":8,\"max\":0,\"seed\":\"aab73d2e\"}",
+      "r1Rolls": "[8]",
+      "r2": "{\"solid\":\"d20\",\"sides\":20,\"rolls\":[8],\"sum\":8,\"max\":0,\"seed\":\"aab73d2e\"}",
+      "freshTip": "38e476b16599b72f1e17bdcf2ead6d8e66b5b9c9757008090397555f4946f49a",
+      "tableTip": "38e476b16599b72f1e17bdcf2ead6d8e66b5b9c9757008090397555f4946f49a"
+    },
+    "T11": {
+      "verify": {
+        "ok": false,
+        "error": "RECEIPT_HASH_MISMATCH",
+        "seq": 2
+      },
+      "cleanVerify": {
+        "ok": true,
+        "rows": 3,
+        "tip": "369f42782c454804ce1305e6eab8abfdf14bc63d668cfe03cb7ee8a59f19c96d"
+      }
+    },
+    "T12": {
+      "econJson": "{\"1\":{\"thought_tokens\":450,\"full_thought_beats\":1,\"auto_beats\":0,\"breaches\":0,\"reimagines\":0,\"reading_tokens\":0,\"reads\":0,\"total_tokens\":450,\"auto_share\":0},\"2\":{\"thought_tokens\":300,\"full_thought_beats\":1,\"auto_beats\":2,\"breaches\":0,\"reimagines\":0,\"reading_tokens\":0,\"reads\":0,\"total_tokens\":300,\"auto_share\":0.67},\"3\":{\"thought_tokens\":0,\"full_thought_beats\":0,\"auto_beats\":0,\"breaches\":0,\"reimagines\":0,\"reading_tokens\":380,\"reads\":1,\"total_tokens\":380,\"auto_share\":0}}"
+    },
+    "T13": {
+      "nxJson": "{\"exoj\":\"kestrel.patrol\",\"version\":1,\"owner\":\"quill\",\"triggerShape\":\"patrol\",\"policy\":[{\"when\":{\"threat\":\"high\"},\"move\":\"shadow\"},{\"when\":{},\"move\":\"circle\"}],\"deadband\":{\"expected\":{\"stalls\":14,\"drunk\":true,\"guards\":\"fountain\"},\"weights\":{\"stalls\":0.5,\"drunk\":0.3,\"guards\":0.2},\"max\":0.31},\"provenance\":{\"nights\":[1,2],\"occurrences\":4,\"payoff\":0.7,\"variance\":0.11,\"handed_from\":\"kestrel\",\"handed_at_night\":3}}",
+      "hand": 1,
+      "compiles": 2,
+      "liveJson": "[{\"exoj\":\"kestrel.patrol\",\"version\":1,\"owner\":\"quill\",\"triggerShape\":\"patrol\",\"policy\":[{\"when\":{\"threat\":\"high\"},\"move\":\"shadow\"},{\"when\":{},\"move\":\"circle\"}],\"deadband\":{\"expected\":{\"stalls\":14,\"drunk\":true,\"guards\":\"fountain\"},\"weights\":{\"stalls\":0.5,\"drunk\":0.3,\"guards\":0.2},\"max\":0.31},\"provenance\":{\"nights\":[1,2],\"occurrences\":4,\"payoff\":0.7,\"variance\":0.11,\"handed_from\":\"kestrel\",\"handed_at_night\":3}}]",
+      "ops": [
+        "1:d1e4aea330fc9ba7099fcd04e4ee9443d9b6545feca3dc92ba7e4cc2d021c80b",
+        "2:5ef7b7fc9b57772c55b0351b5faf3c1685f416d2d9be33a2d7e23a1e6b9c96d1",
+        "3:3a07fc93e3e68aa1d496486994bcdafcc1d29eb9ee1b9c45796a1e153bd7f67f",
+        "4:f0efa82fdd4ef3ea6454cee9b1fe80b85227f16a525fae98f6cfd13a7e457e1a"
+      ]
+    }
+  }
+}

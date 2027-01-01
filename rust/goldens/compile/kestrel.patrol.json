@@ -1,0 +1,110 @@
+{
+  "note": "T7 byte identity: JSON.stringify(compileExoJs(rows))",
+  "rows": [
+    {
+      "who": "kestrel",
+      "shape": "patrol",
+      "move": "circle",
+      "payoff": 0.6,
+      "night": 1,
+      "scene": {
+        "stalls": 14,
+        "drunk": true,
+        "guards": "fountain"
+      }
+    },
+    {
+      "who": "kestrel",
+      "shape": "patrol",
+      "move": "circle",
+      "payoff": 0.7,
+      "night": 1,
+      "scene": {
+        "stalls": 14,
+        "drunk": true,
+        "guards": "fountain"
+      }
+    },
+    {
+      "who": "kestrel",
+      "shape": "patrol",
+      "move": "circle",
+      "payoff": 0.8,
+      "night": 2,
+      "scene": {
+        "stalls": 13,
+        "drunk": true,
+        "guards": "fountain"
+      }
+    },
+    {
+      "who": "brass",
+      "shape": "tinker",
+      "move": "wind",
+      "payoff": 0.5,
+      "night": 1,
+      "scene": {
+        "shop": true
+      }
+    },
+    {
+      "who": "brass",
+      "shape": "tinker",
+      "move": "wind",
+      "payoff": 0.2,
+      "night": 2,
+      "scene": {
+        "shop": true
+      }
+    }
+  ],
+  "a": "[{\"exoj\":\"kestrel.patrol\",\"version\":1,\"owner\":\"kestrel\",\"triggerShape\":\"patrol\",\"policy\":[{\"when\":{\"drunk\":true},\"move\":\"circle\"},{\"when\":{\"guards\":\"fountain\"},\"move\":\"circle\"},{\"when\":{},\"move\":\"circle\"}],\"deadband\":{\"expected\":{\"drunk\":\"true\",\"guards\":\"fountain\",\"stalls\":14},\"weights\":{\"drunk\":1,\"guards\":1,\"stalls\":1},\"max\":0.26},\"provenance\":{\"nights\":[1,2],\"occurrences\":3,\"payoff\":0.7,\"variance\":0.0067}}]",
+  "b": "[{\"exoj\":\"kestrel.patrol\",\"version\":1,\"owner\":\"kestrel\",\"triggerShape\":\"patrol\",\"policy\":[{\"when\":{\"drunk\":true},\"move\":\"circle\"},{\"when\":{\"guards\":\"fountain\"},\"move\":\"circle\"},{\"when\":{},\"move\":\"circle\"}],\"deadband\":{\"expected\":{\"drunk\":\"true\",\"guards\":\"fountain\",\"stalls\":14},\"weights\":{\"drunk\":1,\"guards\":1,\"stalls\":1},\"max\":0.26},\"provenance\":{\"nights\":[1,2],\"occurrences\":3,\"payoff\":0.7,\"variance\":0.0067}}]",
+  "compiled": {
+    "exoj": "kestrel.patrol",
+    "version": 1,
+    "owner": "kestrel",
+    "triggerShape": "patrol",
+    "policy": [
+      {
+        "when": {
+          "drunk": true
+        },
+        "move": "circle"
+      },
+      {
+        "when": {
+          "guards": "fountain"
+        },
+        "move": "circle"
+      },
+      {
+        "when": {},
+        "move": "circle"
+      }
+    ],
+    "deadband": {
+      "expected": {
+        "drunk": "true",
+        "guards": "fountain",
+        "stalls": 14
+      },
+      "weights": {
+        "drunk": 1,
+        "guards": 1,
+        "stalls": 1
+      },
+      "max": 0.26
+    },
+    "provenance": {
+      "nights": [
+        1,
+        2
+      ],
+      "occurrences": 3,
+      "payoff": 0.7,
+      "variance": 0.0067
+    }
+  },
+  "len": 1
+}

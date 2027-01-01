@@ -1,0 +1,134 @@
+{
+  "note": "JSON.stringify(o, Object.keys(o).sort()) — replacer-list semantics: the sorted top-level list is a PropertyList at EVERY depth; nested keys outside the list are DROPPED, survivors print in list order. Corrects the design-report 'nested insertion order' prose (QB6 §3.3).",
+  "roundtrip": [
+    {
+      "name": "nested-drop",
+      "o": {
+        "who": "k",
+        "scene": {
+          "stalls": 14,
+          "drunk": true
+        },
+        "n": 1
+      },
+      "canon": "{\"n\":1,\"scene\":{},\"who\":\"k\"}",
+      "plain": "{\"who\":\"k\",\"scene\":{\"stalls\":14,\"drunk\":true},\"n\":1}"
+    },
+    {
+      "name": "nested-list-order",
+      "o": {
+        "b": 1,
+        "a": {
+          "z": 1,
+          "m": 2,
+          "a": 3
+        },
+        "c": [
+          {
+            "y": 1,
+            "a": 2
+          }
+        ]
+      },
+      "canon": "{\"a\":{\"a\":3},\"b\":1,\"c\":[{\"a\":2}]}",
+      "plain": "{\"b\":1,\"a\":{\"z\":1,\"m\":2,\"a\":3},\"c\":[{\"y\":1,\"a\":2}]}"
+    },
+    {
+      "name": "numeric-keys",
+      "o": {
+        "1": 1,
+        "2": 22,
+        "10": 10,
+        "arr": [
+          1,
+          {
+            "arr": 2,
+            "b": 3
+          }
+        ]
+      },
+      "canon": "{\"1\":1,\"10\":10,\"2\":22,\"arr\":[1,{\"arr\":2}]}",
+      "plain": "{\"1\":1,\"2\":22,\"10\":10,\"arr\":[1,{\"arr\":2,\"b\":3}]}"
+    },
+    {
+      "name": "strings",
+      "o": {
+        "s": "a\"b\\c\ndé😀",
+        "t": 1e+21,
+        "r": 1e-7,
+        "q": "tab\there"
+      },
+      "canon": "{\"q\":\"tab\\there\",\"r\":1e-7,\"s\":\"a\\\"b\\\\c\\ndé😀\",\"t\":1e+21}",
+      "plain": "{\"s\":\"a\\\"b\\\\c\\ndé😀\",\"t\":1e+21,\"r\":1e-7,\"q\":\"tab\\there\"}"
+    },
+    {
+      "name": "empty",
+      "o": {},
+      "canon": "{}",
+      "plain": "{}"
+    },
+    {
+      "name": "array-top",
+      "o": [
+        3,
+        1,
+        2
+      ],
+      "canon": "[3,1,2]",
+      "plain": "[3,1,2]"
+    },
+    {
+      "name": "deep-shared",
+      "o": {
+        "a": {
+          "a": 1,
+          "b": 2,
+          "z": 3
+        },
+        "b": {
+          "b": [
+            1,
+            {
+              "a": 9
+            }
+          ]
+        }
+      },
+      "canon": "{\"a\":{\"a\":1,\"b\":2},\"b\":{\"b\":[1,{\"a\":9}]}}",
+      "plain": "{\"a\":{\"a\":1,\"b\":2,\"z\":3},\"b\":{\"b\":[1,{\"a\":9}]}}"
+    },
+    {
+      "name": "bools-nulls",
+      "o": {
+        "t": true,
+        "f": false,
+        "nil": null,
+        "e": ""
+      },
+      "canon": "{\"e\":\"\",\"f\":false,\"nil\":null,\"t\":true}",
+      "plain": "{\"t\":true,\"f\":false,\"nil\":null,\"e\":\"\"}"
+    }
+  ],
+  "literal": [
+    {
+      "name": "neg-zero",
+      "expr": "{x:-0,y:1.0,z:0.1}",
+      "canon": "{\"x\":0,\"y\":1,\"z\":0.1}"
+    },
+    {
+      "name": "undefined-skip",
+      "expr": "{b:2,a:undefined}",
+      "canon": "{\"b\":2}"
+    },
+    {
+      "name": "nan-inf",
+      "expr": "{v:NaN,w:Infinity,u:-Infinity}",
+      "canon": "{\"u\":null,\"v\":null,\"w\":null}"
+    },
+    {
+      "name": "nested-undefined",
+      "expr": "{a:{b:undefined,c:1},b:2}",
+      "canon": "{\"a\":{},\"b\":2}"
+    }
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "note": "two rewinds; sticky survivors; unwoundAt intervals",
+  "ops": [
+    {
+      "seq": 1,
+      "op": "init",
+      "payload": {
+        "name": "rw"
+      },
+      "sticky": false,
+      "prev": "genesis",
+      "tip": "b17b1c0cd980138d61ee074c39a20709b75c114ec62fdc6fd065ccaedb04d8e1"
+    },
+    {
+      "seq": 2,
+      "op": "exoj.compile",
+      "payload": {
+        "exoj": {
+          "exoj": "kestrel.patrol",
+          "version": 1,
+          "owner": "kestrel",
+          "triggerShape": "patrol",
+          "policy": [
+            {
+              "when": {
+                "threat": "high"
+              },
+              "move": "shadow"
+            },
+            {
+              "when": {},
+              "move": "circle"
+            }
+          ],
+          "deadband": {
+            "expected": {
+              "stalls": 14,
+              "drunk": true,
+              "guards": "fountain"
+            },
+            "weights": {
+              "stalls": 0.5,
+              "drunk": 0.3,
+              "guards": 0.2
+            },
+            "max": 0.31
+          },
+          "provenance": {
+            "nights": [
+              1,
+              2
+            ],
+            "occurrences": 4,
+            "payoff": 0.7,
+            "variance": 0.11
+          }
+        }
+      },
+      "sticky": false,
+      "prev": "b17b1c0cd980138d61ee074c39a20709b75c114ec62fdc6fd065ccaedb04d8e1",
+      "tip": "222e35edd223cb377d7c588f0115ba6a5dee8e38a14a62a2915fe684f10be8b7"
+    },
+    {
+      "seq": 3,
+      "op": "say",
+      "payload": {
+        "who": "a",
+        "text": "one"
+      },
+      "sticky": false,
+      "prev": "222e35edd223cb377d7c588f0115ba6a5dee8e38a14a62a2915fe684f10be8b7",
+      "tip": "f2fc73d246955e2330cd5e8b9f315d69e580d9b56a941cf28363ac1de5c3edca"
+    },
+    {
+      "seq": 4,
+      "op": "exoj.breach",
+      "payload": {
+        "exoj": "kestrel.patrol",
+        "version": 1,
+        "divergence": 0.786,
+        "max": 0.31,
+        "cause": "surprise",
+        "state": {
+          "stalls": 6,
+          "drunk": false,
+          "guards": "gone"
+        },
+        "night": 2
+      },
+      "sticky": true,
+      "prev": "f2fc73d246955e2330cd5e8b9f315d69e580d9b56a941cf28363ac1de5c3edca",
+      "tip": "4b2e7e2e0ec0d8c3457ca5d51689c5ae0e7bb47eb7f02dfc512fc535ec716a4e"
+    },
+    {
+      "seq": 5,
+      "op": "say",
+      "payload": {
+        "who": "a",
+        "text": "two"
+      },
+      "sticky": false,
+      "prev": "4b2e7e2e0ec0d8c3457ca5d51689c5ae0e7bb47eb7f02dfc512fc535ec716a4e",
+      "tip": "f029c1879e139f6a4b70f969d5c18481f29696f046a6a9759b2c8f3f3382a474"
+    },
+    {
+      "seq": 6,
+      "op": "rewind",
+      "payload": {
+        "to": 2,
+        "note": "first rewind"
+      },
+      "sticky": false,
+      "prev": "f029c1879e139f6a4b70f969d5c18481f29696f046a6a9759b2c8f3f3382a474",
+      "tip": "6ea0a01f8a01bb4fbf63e871d2d60ef0fbcd7d2b3d6897464c397692a6cceff6"
+    },
+    {
+      "seq": 7,
+      "op": "say",
+      "payload": {
+        "who": "a",
+        "text": "three"
+      },
+      "sticky": false,
+      "prev": "6ea0a01f8a01bb4fbf63e871d2d60ef0fbcd7d2b3d6897464c397692a6cceff6",
+      "tip": "2f1e373fe52157a50b6ab1839478cfbcb980177a3d3eb0e900d63b421460f309"
+    },
+    {
+      "seq": 8,
+      "op": "rewind",
+      "payload": {
+        "to": 1,
+        "note": "deeper rewind"
+      },
+      "sticky": false,
+      "prev": "2f1e373fe52157a50b6ab1839478cfbcb980177a3d3eb0e900d63b421460f309",
+      "tip": "58f0e5f77057fe0677c82373ef717fd9c32162229dec5ffa3cf8eaed099e0191"
+    },
+    {
+      "seq": 9,
+      "op": "say",
+      "payload": {
+        "who": "a",
+        "text": "four"
+      },
+      "sticky": false,
+      "prev": "58f0e5f77057fe0677c82373ef717fd9c32162229dec5ffa3cf8eaed099e0191",
+      "tip": "9b93c72812834c92c9b8fdd754c2e99039ffc31e77999cd2b33b14ebab2223ff"
+    }
+  ],
+  "snaps": [
+    {
+      "k": 1,
+      "state": "{\"dials\":{},\"ticks\":{},\"scars\":[],\"scenes\":[],\"said\":[],\"rolls\":[],\"name\":\"rw\",\"seq\":1}",
+      "tips": "b17b1c0cd980138d61ee074c39a20709b75c114ec62fdc6fd065ccaedb04d8e1"
+    },
+    {
+      "k": 2,
+      "state": "{\"dials\":{},\"ticks\":{},\"scars\":[],\"scenes\":[],\"said\":[],\"rolls\":[],\"name\":\"rw\",\"seq\":2}",
+      "tips": "b17b1c0cd980138d61ee074c39a20709b75c114ec62fdc6fd065ccaedb04d8e1,222e35edd223cb377d7c588f0115ba6a5dee8e38a14a62a2915fe684f10be8b7"
+    },
+    {
+      "k": 3,
+      "state": "{\"dials\":{},\"ticks\":{},\"scars\":[],\"scenes\":[],\"said\":[{\"seq\":3,\"who\":\"a\",\"text\":\"one\"}],\"rolls\":[],\"name\":\"rw\",\"seq\":3}",
+      "tips": "b17b1c0cd980138d61ee074c39a20709b75c114ec62fdc6fd065ccaedb04d8e1,222e35edd223cb377d7c588f0115ba6a5dee8e38a14a62a2915fe684f10be8b7,f2fc73d246955e2330cd5e8b9f315d69e580d9b56a941cf28363ac1de5c3edca"
+    },
+    {
+      "k": 4,
+      "state": "{\"dials\":{},\"ticks\":{},\"scars\":[],\"scenes\":[],\"said\":[{\"seq\":3,\"who\":\"a\",\"text\":\"one\"}],\"rolls\":[],\"name\":\"rw\",\"seq\":4}",
+      "tips": "b17b1c0cd980138d61ee074c39a20709b75c114ec62fdc6fd065ccaedb04d8e1,222e35edd223cb377d7c588f0115ba6a5dee8e38a14a62a2915fe684f10be8b7,f2fc73d246955e2330cd5e8b9f315d69e580d9b56a941cf28363ac1de5c3edca,4b2e7e2e0ec0d8c3457ca5d51689c5ae0e7bb47eb7f02dfc512fc535ec716a4e"
+    },
+    {
+      "k": 5,
+      "state": "{\"dials\":{},\"ticks\":{},\"scars\":[],\"scenes\":[],\"said\":[{\"seq\":3,\"who\":\"a\",\"text\":\"one\"},{\"seq\":5,\"who\":\"a\",\"text\":\"two\"}],\"rolls\":[],\"name\":\"rw\",\"seq\":5}",
+      "tips": "b17b1c0cd980138d61ee074c39a20709b75c114ec62fdc6fd065ccaedb04d8e1,222e35edd223cb377d7c588f0115ba6a5dee8e38a14a62a2915fe684f10be8b7,f2fc73d246955e2330cd5e8b9f315d69e580d9b56a941cf28363ac1de5c3edca,4b2e7e2e0ec0d8c3457ca5d51689c5ae0e7bb47eb7f02dfc512fc535ec716a4e,f029c1879e139f6a4b70f969d5c18481f29696f046a6a9759b2c8f3f3382a474"
+    },
+    {
+      "k": 6,
+      "state": "{\"dials\":{},\"ticks\":{},\"scars\":[],\"scenes\":[],\"said\":[],\"rolls\":[],\"name\":\"rw\",\"seq\":6}",
+      "tips": "b17b1c0cd980138d61ee074c39a20709b75c114ec62fdc6fd065ccaedb04d8e1,222e35edd223cb377d7c588f0115ba6a5dee8e38a14a62a2915fe684f10be8b7,f2fc73d246955e2330cd5e8b9f315d69e580d9b56a941cf28363ac1de5c3edca,4b2e7e2e0ec0d8c3457ca5d51689c5ae0e7bb47eb7f02dfc512fc535ec716a4e,f029c1879e139f6a4b70f969d5c18481f29696f046a6a9759b2c8f3f3382a474,6ea0a01f8a01bb4fbf63e871d2d60ef0fbcd7d2b3d6897464c397692a6cceff6"
+    },
+    {
+      "k": 7,
+      "state": "{\"dials\":{},\"ticks\":{},\"scars\":[],\"scenes\":[],\"said\":[{\"seq\":7,\"who\":\"a\",\"text\":\"three\"}],\"rolls\":[],\"name\":\"rw\",\"seq\":7}",
+      "tips": "b17b1c0cd980138d61ee074c39a20709b75c114ec62fdc6fd065ccaedb04d8e1,222e35edd223cb377d7c588f0115ba6a5dee8e38a14a62a2915fe684f10be8b7,f2fc73d246955e2330cd5e8b9f315d69e580d9b56a941cf28363ac1de5c3edca,4b2e7e2e0ec0d8c3457ca5d51689c5ae0e7bb47eb7f02dfc512fc535ec716a4e,f029c1879e139f6a4b70f969d5c18481f29696f046a6a9759b2c8f3f3382a474,6ea0a01f8a01bb4fbf63e871d2d60ef0fbcd7d2b3d6897464c397692a6cceff6,2f1e373fe52157a50b6ab1839478cfbcb980177a3d3eb0e900d63b421460f309"
+    },
+    {
+      "k": 8,
+      "state": "{\"dials\":{},\"ticks\":{},\"scars\":[],\"scenes\":[],\"said\":[],\"rolls\":[],\"name\":\"rw\",\"seq\":8}",
+      "tips": "b17b1c0cd980138d61ee074c39a20709b75c114ec62fdc6fd065ccaedb04d8e1,222e35edd223cb377d7c588f0115ba6a5dee8e38a14a62a2915fe684f10be8b7,f2fc73d246955e2330cd5e8b9f315d69e580d9b56a941cf28363ac1de5c3edca,4b2e7e2e0ec0d8c3457ca5d51689c5ae0e7bb47eb7f02dfc512fc535ec716a4e,f029c1879e139f6a4b70f969d5c18481f29696f046a6a9759b2c8f3f3382a474,6ea0a01f8a01bb4fbf63e871d2d60ef0fbcd7d2b3d6897464c397692a6cceff6,2f1e373fe52157a50b6ab1839478cfbcb980177a3d3eb0e900d63b421460f309,58f0e5f77057fe0677c82373ef717fd9c32162229dec5ffa3cf8eaed099e0191"
+    },
+    {
+      "k": 9,
+      "state": "{\"dials\":{},\"ticks\":{},\"scars\":[],\"scenes\":[],\"said\":[{\"seq\":9,\"who\":\"a\",\"text\":\"four\"}],\"rolls\":[],\"name\":\"rw\",\"seq\":9}",
+      "tips": "b17b1c0cd980138d61ee074c39a20709b75c114ec62fdc6fd065ccaedb04d8e1,222e35edd223cb377d7c588f0115ba6a5dee8e38a14a62a2915fe684f10be8b7,f2fc73d246955e2330cd5e8b9f315d69e580d9b56a941cf28363ac1de5c3edca,4b2e7e2e0ec0d8c3457ca5d51689c5ae0e7bb47eb7f02dfc512fc535ec716a4e,f029c1879e139f6a4b70f969d5c18481f29696f046a6a9759b2c8f3f3382a474,6ea0a01f8a01bb4fbf63e871d2d60ef0fbcd7d2b3d6897464c397692a6cceff6,2f1e373fe52157a50b6ab1839478cfbcb980177a3d3eb0e900d63b421460f309,58f0e5f77057fe0677c82373ef717fd9c32162229dec5ffa3cf8eaed099e0191,9b93c72812834c92c9b8fdd754c2e99039ffc31e77999cd2b33b14ebab2223ff"
+    }
+  ]
+}

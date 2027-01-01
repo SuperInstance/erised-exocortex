@@ -1,0 +1,8 @@
+# QB6 Lane C — Rust rebuild of the erised-sequencer + exocortex (JS stays the oracle).
+# Zero external dependencies (house law): vendored sha256/hmac/mulberry32, own JSON model.
+[workspace]
+resolver = "2"
+members = ["crates/erised-seq", "crates/erised-exocortex"]
+
+[profile.release]
+opt-level = 3
